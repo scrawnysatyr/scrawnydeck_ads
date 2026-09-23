@@ -184,31 +184,41 @@ def build_url_based_rules(base_domain, target_url, nested_redirect_url=None):
     """
     Build clean, URL-based element hiding filters that specifically block
     any image/element wrapped in that ad URL, plus optional network rule.
-    Example:
-      up-manga.com##a[href*="ibit.ly/sagame1688"]
-      up-manga.com##a[href*="kamo-99s.com"]
+    NEVER block the website's own domain or internal content links!
     """
     rules = []
     
     def extract_filter_url_token(raw_url):
+        if not raw_url:
+            return None
         p = urlparse(raw_url)
         netloc = normalize_domain(p.netloc)
         path = p.path.rstrip('/')
+        
+        # NEVER block the site's own home/domain or internal manga pages!
+        if netloc == base_domain or netloc.endswith('.' + base_domain):
+            # Only allow if it's an explicit redirect script path with parameters
+            if not any(re.search(pat, path, re.IGNORECASE) for pat in REDIRECT_PATH_PATTERNS):
+                return None
+            if not path or path == '/':
+                return None
+            return f"{netloc}{path}"
+
         if not netloc:
             return None
-        # If there's a specific shortlink path (like /sagame1688 or /Master_F16), keep domain+path
+
+        # External ad domain or shortlink
         if path and len(path) > 1 and len(path) < 40 and not path.endswith(('.html', '.htm', '.php')):
             return f"{netloc}{path}"
         return netloc
 
     token = extract_filter_url_token(target_url)
     if token:
-        # Standard cosmetic rule: blocks the link and image with that target URL
         rules.append(f"{base_domain}##a[href*=\"{token}\"]")
 
     if nested_redirect_url:
         nested_token = extract_filter_url_token(nested_redirect_url)
-        if nested_token:
+        if nested_token and nested_token != token:
             rules.append(f"{base_domain}##a[href*=\"{nested_token}\"]")
 
     return rules
@@ -275,7 +285,9 @@ def scan_page_content(target_url, html_content):
         parent = a
         parent_levels = 0
         container_selector = None
-        while parent and parent.name and parent.name != '[document]' and parent_levels < 6:
+        outermost_sticky_node = None
+
+        while parent and parent.name and parent.name != '[document]' and parent_levels < 8:
             p_style = parent.get('style', '').lower()
             p_class = " ".join(parent.get('class', [])).lower()
             p_id = (parent.get('id') or '').lower()
@@ -283,14 +295,16 @@ def scan_page_content(target_url, html_content):
             if 'fixed' in p_style or 'sticky' in p_style or 'sticky' in p_class or 'float' in p_class or 'fixed' in p_class:
                 is_sticky = True
                 sticky_role = 'Floating / Sticky Banner'
-                container_selector = build_unique_css_selector(parent, soup)
-                break
-            if 'banner' in p_class or 'banner' in p_id or 'ads' in p_class or 'ads' in p_id:
+                outermost_sticky_node = parent
+            elif ('banner' in p_class or 'banner' in p_id or 'ads' in p_class or 'ads' in p_id) and not outermost_sticky_node:
                 sticky_role = 'Ad Banner Container'
-                if not container_selector:
-                    container_selector = build_unique_css_selector(parent, soup)
+                outermost_sticky_node = parent
+
             parent = parent.parent
             parent_levels += 1
+
+        if outermost_sticky_node:
+            container_selector = build_unique_css_selector(outermost_sticky_node, soup)
 
         # Check ad keywords
         link_str = f"{a.get('class', [])} {a.get('id', '')} {href}".lower()
