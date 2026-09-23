@@ -161,10 +161,7 @@ def append_or_patch_rules(file_path, base_domain, new_rules):
             sorted_items = sort_rules_sticky_first(rule_items)
 
             for rule_text, comment in sorted_items:
-                if comment:
-                    output_lines.append(f"{rule_text} ! Added at: {comment}")
-                else:
-                    output_lines.append(rule_text)
+                output_lines.append(rule_text)
             output_lines.append("") # space between date blocks
 
         if output_lines and output_lines[-1] == "":
