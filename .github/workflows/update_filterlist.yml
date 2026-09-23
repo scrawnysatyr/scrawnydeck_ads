@@ -1,0 +1,71 @@
+name: 🛡️ Auto Scan Ads & Push to Rules Repo
+
+on:
+  schedule:
+    # รันอัตโนมัติทุกๆ 12 ชั่วโมง (00:00 UTC และ 12:00 UTC)
+    - cron: '0 */12 * * *'
+  # รองรับการกดปุ่ม 'Run workflow' บนหน้า GitHub ได้ตลอดเวลา
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scan-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout current scanner repo (scrawny-thai-ads-auto)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 📥 Checkout target rules repo (scrawny-thai-ads-rules)
+        uses: actions/checkout@v4
+        with:
+          repository: 'scrawnysatyr/scrawny-thai-ads-rules'
+          token: ${{ secrets.TARGET_REPO_TOKEN }}
+          path: 'target_rules_repo'
+
+      - name: 🐍 Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 📦 Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install beautifulsoup4 requests pillow
+
+      - name: ⚡ Run Batch Scanner
+        run: |
+          python git_actions/batch_scan.py
+
+      - name: 🚀 Sync & Push to scrawny-thai-ads-rules repo
+        run: |
+          # คัดลอก adblock_filterlist.txt ที่เพิ่งอัปเดตไปยัง repo เป้าหมาย
+          cp adblock_filterlist.txt target_rules_repo/adblock_filterlist.txt
+
+          cd target_rules_repo
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          if git status --porcelain adblock_filterlist.txt | grep -q "adblock_filterlist.txt"; then
+            echo "Changes detected! Committing and pushing to scrawnysatyr/scrawny-thai-ads-rules..."
+            git add adblock_filterlist.txt
+            git commit -m "chore: auto-update adblock_filterlist.txt [skip ci]"
+            git push origin main || git push origin master
+            echo "✅ Successfully pushed update to scrawny-thai-ads-rules!"
+          else
+            echo "✨ No new rules found. Target repo is already up to date."
+          fi
+
+      - name: 💾 Also commit to current repo (scrawny-thai-ads-auto)
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          if git status --porcelain adblock_filterlist.txt | grep -q "adblock_filterlist.txt"; then
+            git add adblock_filterlist.txt
+            git commit -m "chore: sync adblock_filterlist.txt locally [skip ci]"
+            git push origin main || git push origin master
+          fi
