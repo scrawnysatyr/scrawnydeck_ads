@@ -39,7 +39,7 @@ jobs:
 
       - name: ⚡ Run Batch Scanner
         run: |
-          python git_actions/batch_scan.py
+          python batch_scan.py
 
       - name: 🚀 Sync & Push to scrawny-thai-ads-rules repo
         run: |
