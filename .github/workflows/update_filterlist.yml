@@ -2,8 +2,8 @@ name: 🛡️ Auto Scan Ads & Push to Rules Repo
 
 on:
   schedule:
-    # รันอัตโนมัติทุกๆ 12 ชั่วโมง (00:00 UTC และ 12:00 UTC)
-    - cron: '0 */12 * * *'
+    # รันอัตโนมัติทุกๆ 24 ชั่วโมง (วันละ 1 ครั้ง เวลา 00:00 UTC หรือ 07:00 น. ตามเวลาไทย)
+    - cron: '0 0 * * *'
   # รองรับการกดปุ่ม 'Run workflow' บนหน้า GitHub ได้ตลอดเวลา
   workflow_dispatch:
 
