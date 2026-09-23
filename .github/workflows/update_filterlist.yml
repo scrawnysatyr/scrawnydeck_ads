@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 📥 Checkout current scanner repo (scrawny-thai-ads-auto)
+      - name: 📥 Checkout current scanner repo (scrawny-thai-ads-trigger)
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -60,7 +60,7 @@ jobs:
             echo "✨ No new rules found. Target repo is already up to date."
           fi
 
-      - name: 💾 Also commit to current repo (scrawny-thai-ads-auto)
+      - name: 💾 Also commit to current repo (scrawny-thai-ads-trigger)
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
