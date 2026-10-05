@@ -434,3 +434,7 @@ up-manga.com##a[href*="shivohamyogaschool.com"]
 ||shivohamyogaschool.com^
 up-manga.com##a[href*="888paruay.com/register"]
 ||888paruay.com^
+
+! --- Date: 2026-10-05 ---
+up-manga.com##a[href*="jin888.asia"]
+||jin888.asia^
