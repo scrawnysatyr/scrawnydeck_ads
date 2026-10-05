@@ -323,8 +323,8 @@ def scan_page_content(target_url, html_content):
             if container_selector and is_sticky:
                 block_rules.append(f"{base_domain}##{container_selector}")
 
-            # Also generate network block rule for external domain
-            if target_domain and target_domain != base_domain:
+            # Also generate network block rule for external domain (ignore social domains)
+            if target_domain and target_domain != base_domain and target_domain not in COMMON_SOCIAL_DOMAINS:
                 block_rules.append(f"||{target_domain}^")
 
             selector = container_selector or build_unique_css_selector(a, soup)
@@ -349,12 +349,16 @@ def scan_page_content(target_url, html_content):
                     'suggested_rules': list(dict.fromkeys(block_rules))
                 })
 
-    # 2. Check iframes
+    # 2. Check iframes (ignore social domains like facebook.com)
     for iframe in soup.find_all('iframe'):
         src = iframe.get('src') or iframe.get('data-src') or ''
         full_src = urljoin(target_url, src)
         is_ad, iframe_domain, ad_type = is_external_or_ad(full_src, base_domain)
         
+        # Skip legitimate social media embed iframes (Facebook plugins, Discord, Twitter, etc.)
+        if iframe_domain in COMMON_SOCIAL_DOMAINS or ad_type == 'social_link':
+            continue
+
         rules = []
         if iframe_domain and iframe_domain != base_domain:
             rules.append(f"{base_domain}##iframe[src*=\"{iframe_domain}\"]")
