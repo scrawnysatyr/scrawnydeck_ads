@@ -1,10 +1,10 @@
-name: 🛡️ Auto Scan Ads & Push to Rules Repo
+name: 🛡️ Auto Scan Ads & Release Filterlist
 
 on:
   schedule:
     # รันอัตโนมัติทุกๆ วันอาทิตย์ เวลา 00:00 UTC หรือ 07:00 น. ตามเวลาไทย
     - cron: '0 0 * * 0'
-  
+
   # รองรับการกดปุ่ม 'Run workflow' บนหน้า GitHub ได้ตลอดเวลา
   workflow_dispatch:
 
@@ -12,21 +12,14 @@ permissions:
   contents: write
 
 jobs:
-  scan-and-push:
+  scan-and-release:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 📥 Checkout current scanner repo (scrawny-thai-ads-trigger)
+      - name: 📥 Checkout scrawnydeck_ads
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: 📥 Checkout target rules repo (scrawny-thai-ads-rules)
-        uses: actions/checkout@v4
-        with:
-          repository: 'scrawnysatyr/scrawny-thai-ads-rules'
-          token: ${{ secrets.TARGET_REPO_TOKEN }}
-          path: 'target_rules_repo'
 
       - name: 🐍 Set up Python 3.12
         uses: actions/setup-python@v5
@@ -42,31 +35,30 @@ jobs:
         run: |
           python batch_scan.py
 
-      - name: 🚀 Sync & Push to scrawny-thai-ads-rules repo
+      - name: 💾 Commit & Push updated adblock_filterlist.txt
+        id: commit
         run: |
-          # คัดลอก adblock_filterlist.txt ที่เพิ่งอัปเดตไปยัง repo เป้าหมาย
-          cp adblock_filterlist.txt target_rules_repo/adblock_filterlist.txt
-
-          cd target_rules_repo
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
           if git status --porcelain adblock_filterlist.txt | grep -q "adblock_filterlist.txt"; then
-            echo "Changes detected! Committing and pushing to scrawnysatyr/scrawny-thai-ads-rules..."
+            echo "Changes detected! Committing and pushing adblock_filterlist.txt..."
             git add adblock_filterlist.txt
             git commit -m "chore: auto-update adblock_filterlist.txt [skip ci]"
-            git push origin main || git push origin master
-            echo "✅ Successfully pushed update to scrawny-thai-ads-rules!"
+            git push origin HEAD
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           else
-            echo "✨ No new rules found. Target repo is already up to date."
+            echo "✨ No new rules found. Filterlist is already up to date."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: 💾 Also commit to current repo (scrawny-thai-ads-trigger)
+      - name: 🚀 Create GitHub Release
+        if: github.event_name == 'workflow_dispatch' || steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          if git status --porcelain adblock_filterlist.txt | grep -q "adblock_filterlist.txt"; then
-            git add adblock_filterlist.txt
-            git commit -m "chore: sync adblock_filterlist.txt locally [skip ci]"
-            git push origin main || git push origin master
-          fi
+          TAG="v$(date -u +%Y.%m.%d-%H%M)"
+          gh release create "$TAG" adblock_filterlist.txt \
+            --title "Thai Adblock Filterlist $TAG" \
+            --notes "Automated filterlist scan & update for \`adblock_filterlist.txt\`." \
+            --latest
