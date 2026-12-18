@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 📥 Checkout scrawnydeck_ads
+      - name: 📥 Checkout scrawnydesk_ads
         uses: actions/checkout@v4
         with:
           fetch-depth: 0

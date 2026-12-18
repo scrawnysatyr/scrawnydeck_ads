@@ -13,7 +13,7 @@
 คัดลอกลิงก์ด้านล่างนี้ไปใส่ใน Adblocker ของคุณ:
 
 ```text
-https://raw.githubusercontent.com/scrawnysatyr/scrawnydeck_ads/main/adblock_filterlist.txt
+https://raw.githubusercontent.com/scrawnysatyr/scrawnydesk_ads/main/adblock_filterlist.txt
 ```
 
 ---
@@ -27,7 +27,7 @@ https://raw.githubusercontent.com/scrawnysatyr/scrawnydeck_ads/main/adblock_filt
 4. ติ๊กถูกที่ช่อง **"Import..." (นำเข้า...)**
 5. วางลิงก์ Raw ลงในช่องข้อความ:
    ```text
-   https://raw.githubusercontent.com/scrawnysatyr/scrawnydeck_ads/main/adblock_filterlist.txt
+   https://raw.githubusercontent.com/scrawnysatyr/scrawnydesk_ads/main/adblock_filterlist.txt
    ```
 6. กดปุ่มสีส้ม **"Apply changes" (นำการเปลี่ยนแปลงไปใช้)** ด้านบน
 
@@ -39,7 +39,7 @@ https://raw.githubusercontent.com/scrawnysatyr/scrawnydeck_ads/main/adblock_filt
 3. เลือก **"Custom" (กำหนดเอง)** -> คลิกปุ่ม **"Add custom filter" (เพิ่มตัวกรองที่กำหนดเอง)**
 4. ในช่อง URL ให้วางลิงก์:
    ```text
-   https://raw.githubusercontent.com/scrawnysatyr/scrawnydeck_ads/main/adblock_filterlist.txt
+   https://raw.githubusercontent.com/scrawnysatyr/scrawnydesk_ads/main/adblock_filterlist.txt
    ```
 5. ตั้งชื่อ เช่น `Thai Ads Blocker` แล้วกด **Next / Add**
 
@@ -50,7 +50,7 @@ https://raw.githubusercontent.com/scrawnysatyr/scrawnydeck_ads/main/adblock_filt
 2. เลื่อนลงมาล่างสุดที่หัวข้อ **"Add custom filter lists" (เพิ่มรายการตัวกรองที่กำหนดเอง)**
 3. วางลิงก์ Raw:
    ```text
-   https://raw.githubusercontent.com/scrawnysatyr/scrawnydeck_ads/main/adblock_filterlist.txt
+   https://raw.githubusercontent.com/scrawnysatyr/scrawnydesk_ads/main/adblock_filterlist.txt
    ```
 4. กดปุ่ม **"Add" (เพิ่ม)**
 
@@ -68,7 +68,7 @@ https://raw.githubusercontent.com/scrawnysatyr/scrawnydeck_ads/main/adblock_filt
 
 หากคุณพบเว็บไซต์การ์ตูน/มังงะ/สตรีมมิ่งที่ยังมีโฆษณา หรือต้องการขอให้เพิ่มเว็บไซต์ใหม่เข้ามาในระบบ สามารถแจ้งได้ง่ายๆ ผ่าน **GitHub Issues**:
 
-👉 **[คลิกที่นี่เพื่อเปิด Issue แจ้งขอเพิ่มเว็บ / รายงานโฆษณา](https://github.com/scrawnysatyr/scrawnydeck_ads/issues/new)**
+👉 **[คลิกที่นี่เพื่อเปิด Issue แจ้งขอเพิ่มเว็บ / รายงานโฆษณา](https://github.com/scrawnysatyr/scrawnydesk_ads/issues/new)**
 
 ### ข้อมูลที่แนะนำในการแจ้ง:
 - **ลิงก์หน้าเว็บ (URL)** ที่พบโฆษณา
